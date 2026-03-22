@@ -13,35 +13,19 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/bird-sanctuary/bluejay-builder
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.github_token }}
-
+    
     steps:
       - name: Code Checkout
-        uses: actions/checkout@v3
-
-      - name: Cache Toolchain
-        id: cache-toolchain
-        uses: actions/cache@v3
-        with:
-          path: ~/.wine
-          key: toolchain-cache
+        uses: actions/checkout@v4
 
       - name: Prepare build environment
-        if: ${{ steps.cache-toolchain.outputs.cache-hit != 'true' }}
-        env:
-          BUILD_ENV_URL: ${{ secrets.BUILD_ENV_URL }}
-          BUILD_ENV_PASSWORD: ${{ secrets.BUILD_ENV_PASSWORD }}
         run: |
-          rm -rf ~/.wine
-          wget -c "$BUILD_ENV_URL" -O wine.zip
-          unzip -P "$BUILD_ENV_PASSWORD" wine.zip -d ~/
+          sudo apt-get update
+          sudo apt-get install -y wine wine32 make wget unzip
 
       - name: Build
         run: |
+          # Build with make
           make all
           mv build/hex "bluejay-${GITHUB_RUN_NUMBER}"
 
